@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveTrack – Iniciar Sesión</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Estilos específicos para el login */
+    .login-card {
+      transition: all 0.3s ease;
+      width: 100%;
+      max-width: 28rem; /* 448px */
+      margin: auto;
+    }
+
+    .error-message {
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+    }
+
+    .error-message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .attempts-message {
+      font-size: 0.875rem;
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen p-4">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-blue-600 flex items-center justify-center">
+        <i class="fas fa-car-side mr-3"></i> DriveTrack
+      </h1>
+      <p class="text-gray-500 mt-2">Gestión de flotas eficiente</p>
+    </div>
+
+    <div class="bg-white rounded-lg p-8 border border-gray-200 login-card shadow-lg">
+      <h2 class="text-2xl font-bold text-center mb-6 text-gray-900">Iniciar Sesión</h2>
+      <div id="errorMessage" class="error-message mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-center">
+        Credenciales incorrectas. Por favor, inténtelo de nuevo.
+      </div>
+      <div id="attemptsMessage" class="attempts-message text-center text-gray-500 mb-4"></div>
+      <form id="loginForm">
+        <div class="mb-5">
+          <label for="username" class="block text-gray-700 mb-2">Usuario</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-user text-gray-400"></i>
+            </div>
+            <input type="text" id="username" class="w-full pl-10 pr-3 py-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ingresa tu usuario" required />
+          </div>
+        </div>
+        <div class="mb-5">
+          <label for="password" class="block text-gray-700 mb-2">Contraseña</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-lock text-gray-400"></i>
+            </div>
+            <input type="password" id="password" class="w-full pl-10 pr-3 py-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ingresa tu contraseña" required />
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center">
+            <input id="remember-me" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
+            <label for="remember-me" class="ml-2 block text-sm text-gray-700">Recordarme</label>
+          </div>
+          <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-800">¿Olvidaste tu contraseña?</a>
+        </div>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300">
+          Ingresar
+        </button>
+      </form>
+      <div class="mt-6 text-center">
+        <p class="text-gray-500">¿No tienes cuenta? <a href="#" class="text-blue-600 hover:text-blue-800 font-medium">Contacta al administrador</a></p>
+      </div>
+    </div>
+    <div class="mt-8 text-center text-gray-500 text-sm">
+      <p>© 2023 DriveTrack. Todos los derechos reservados.</p>
+    </div>
+  </div>
+
+  <script>
+    // Script para el login
+    document.addEventListener('DOMContentLoaded', function () {
+      const loginForm = document.getElementById('loginForm');
+      const errorMessage = document.getElementById('errorMessage');
+      const attemptsMessage = document.getElementById('attemptsMessage');
+
+      let loginAttempts = 0;
+      let isLocked = false;
+      let lockTimeout;
+
+      // Cargar intentos desde localStorage
+      const savedAttempts = localStorage.getItem('loginAttempts');
+      const lockEndTime = localStorage.getItem('lockEndTime');
+
+      if (savedAttempts) {
+        loginAttempts = parseInt(savedAttempts);
+      }
+
+      if (lockEndTime) {
+        const remainingTime = Math.max(0, Math.floor((parseInt(lockEndTime) - Date.now()) / 1000));
+        if (remainingTime > 0) {
+          isLocked = true;
+          startLockTimer(remainingTime);
+        }
+      }
+
+      updateAttemptsMessage();
+
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        if (isLocked) {
+          return;
+        }
+
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        // Simulación de autenticación
+        if (authenticateUser(username, password)) {
+          // Resetear intentos en caso de éxito
+          loginAttempts = 0;
+          localStorage.removeItem('loginAttempts');
+          localStorage.removeItem('lockEndTime');
+
+          // Obtener datos del usuario (simulados)
+          const user = getUserData(username);
+          if (user) {
+              // Guardar datos del usuario en localStorage
+              localStorage.setItem('currentUser', JSON.stringify(user));
+
+              // Redirigir al dashboard
+              window.location.href = 'index.html';
+          } else {
+              // Manejar error si no se encuentra el usuario (aunque authenticateUser debería garantizarlo)
+              showError();
+              updateAttemptsMessage();
+          }
+        } else {
+          loginAttempts++;
+          localStorage.setItem('loginAttempts', loginAttempts);
+
+          if (loginAttempts >= 3) {
+            isLocked = true;
+            const lockEndTime = Date.now() + 3 * 60 * 1000; // 3 minutos
+            localStorage.setItem('lockEndTime', lockEndTime);
+            startLockTimer(180); // 3 minutos en segundos
+          }
+
+          showError();
+          updateAttemptsMessage();
+        }
+      });
+
+      function authenticateUser(username, password) {
+        // Credenciales de ejemplo (normalmente se verificarían contra un backend)
+        const validCredentials = [
+          { username: 'admin', password: 'admin123' },
+          { username: 'conductor', password: 'cond123' }
+        ];
+        return validCredentials.some(cred => cred.username === username && cred.password === password);
+      }
+
+       function getUserData(username) {
+           // Datos de ejemplo de usuarios (normalmente vendrían de un backend)
+           const users = {
+             admin: {
+               username: 'admin',
+               name: 'Admin User',
+               role: 'admin',
+               avatar: 'https://randomuser.me/api/portraits/men/32.jpg'
+             },
+             conductor: {
+               username: 'conductor',
+               name: 'Conductor User',
+               role: 'conductor',
+               avatar: 'https://randomuser.me/api/portraits/women/44.jpg'
+             }
+           };
+           return users[username] || null;
+       }
+
+
+      function showError() {
+        errorMessage.classList.add('show');
+        setTimeout(() => {
+          errorMessage.classList.remove('show');
+        }, 3000);
+      }
+
+      function updateAttemptsMessage() {
+        if (isLocked) {
+          return;
+        }
+
+        const remaining = 3 - loginAttempts;
+        if (remaining < 3) {
+          attemptsMessage.textContent = `Intentos restantes: ${remaining}`;
+          attemptsMessage.classList.remove('text-gray-500');
+          attemptsMessage.classList.add('text-red-500');
+        } else {
+          attemptsMessage.textContent = '';
+        }
+      }
+
+      function startLockTimer(seconds) {
+        isLocked = true;
+        loginForm.querySelector('button[type="submit"]').disabled = true;
+        loginForm.querySelector('button[type="submit"]').textContent = 'Bloqueado temporalmente';
+
+        const timer = setInterval(() => {
+          seconds--;
+          attemptsMessage.textContent = `Bloqueado temporalmente. Reintentar en: ${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`;
+          attemptsMessage.classList.remove('text-gray-500');
+          attemptsMessage.classList.add('text-red-500');
+
+          if (seconds <= 0) {
+            clearInterval(timer);
+            isLocked = false;
+            loginAttempts = 0;
+            localStorage.removeItem('loginAttempts');
+            localStorage.removeItem('lockEndTime');
+            loginForm.querySelector('button[type="submit"]').disabled = false;
+            loginForm.querySelector('button[type="submit"]').textContent = 'Ingresar';
+            attemptsMessage.textContent = '';
+            attemptsMessage.classList.remove('text-red-500');
+            attemptsMessage.classList.add('text-gray-500');
+          }
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>

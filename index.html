@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveTrack – Gestión de Flotas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+  <!-- Sidebar Toggle Button (Mobile) -->
+  <button id="sidebarToggle" class="md:hidden fixed top-4 left-4 z-30 p-2 rounded-md bg-white shadow text-gray-600">
+    <i class="fas fa-bars text-xl"></i>
+  </button>
+
+  <!-- Sidebar -->
+  <div id="sidebar" class="sidebar w-64 bg-white border-r flex-shrink-0 z-20 md:z-auto">
+    <div class="p-5 border-b">
+      <h1 class="text-xl font-bold text-blue-600 flex items-center">
+        <i class="fas fa-car-side mr-2"></i> DriveTrack
+      </h1>
+    </div>
+    <nav class="flex-1 overflow-y-auto py-4">
+      <div id="nav-section-principal" class="mb-6">
+        <h3 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Principal</h3>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="dashboard">
+          <i class="fas fa-tachometer-alt nav-item-icon mr-3"></i> Dashboard
+        </a>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="vehiculos">
+          <i class="fas fa-car nav-item-icon mr-3"></i> Vehículos
+        </a>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="conductores">
+          <i class="fas fa-users nav-item-icon mr-3"></i> Conductores
+        </a>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="cuentas">
+          <i class="fas fa-user-friends nav-item-icon mr-3"></i> Cuentas
+        </a>
+      </div>
+      <div id="nav-section-alertas" class="mb-6">
+        <h3 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Alertas</h3>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="notificaciones">
+          <i class="fas fa-bell nav-item-icon mr-3"></i> Notificaciones
+        </a>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="alertas">
+          <i class="fas fa-exclamation-triangle nav-item-icon mr-3"></i> Alertas
+        </a>
+      </div>
+      <div id="nav-section-micuenta" class="mb-6">
+        <h3 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Mi Cuenta</h3>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="mi-vehiculo">
+          <i class="fas fa-car nav-item-icon mr-3"></i> Mi Vehículo
+        </a>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="mi-cuenta">
+          <i class="fas fa-user nav-item-icon mr-3"></i> Mi Cuenta
+        </a>
+      </div>
+      <div id="nav-section-reportes" class="mb-6">
+        <h3 class="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Reportes</h3>
+        <a href="#" class="nav-item flex items-center px-4 py-3 text-gray-700 hover:bg-gray-100" data-view="reportes">
+          <i class="fas fa-chart-bar nav-item-icon mr-3"></i> Generar Reportes
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Overlay for mobile sidebar -->
+  <div id="overlay" class="overlay md:hidden"></div>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col md:ml-64">
+    <!-- Header -->
+    <header class="header bg-white border-b px-6 py-4 flex items-center justify-between z-10">
+      <div>
+        <h2 class="text-lg font-semibold text-gray-800" id="currentPageTitle">Dashboard</h2>
+      </div>
+      <div class="flex items-center space-x-4">
+        <!-- Notification Dropdown -->
+        <div class="relative">
+          <button id="notificationButton" class="text-gray-600 hover:text-gray-900 relative p-2 rounded-full hover:bg-gray-100">
+            <i class="fas fa-bell text-xl"></i>
+            <span id="notificationBadge" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">3</span>
+          </button>
+          <div id="notificationDropdown" class="notification-dropdown">
+            <div class="p-3 border-b dropdown-header">
+              <h4 class="font-semibold text-gray-800">Notificaciones</h4>
+            </div>
+            <div class="max-h-60 overflow-y-auto">
+              <div class="p-4 hover:bg-gray-50">
+                <div class="flex items-start">
+                  <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-3">
+                    <i class="fas fa-file-alt"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium">Nueva solicitud de deducción de Conductor1.</p>
+                    <p class="text-xs text-gray-500 mt-1">Requiere revisión</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 hover:bg-gray-50">
+                <div class="flex items-start">
+                  <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-3">
+                    <i class="fas fa-check-circle"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium">Mantenimiento programado para Vehículo XYZ.</p>
+                    <p class="text-xs text-gray-500 mt-1">Próximo mes</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 border-t text-center dropdown-footer">
+              <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-800">Ver todas</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Dropdown -->
+        <div class="relative">
+          <button id="userButton" class="flex items-center focus:outline-none">
+            <img id="userAvatar" src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="h-8 w-8 rounded-full" />
+            <span id="userName" class="ml-2 text-sm font-medium hidden md:inline">Admin User</span>
+            <i class="fas fa-chevron-down ml-1 text-xs hidden md:inline"></i>
+          </button>
+          <div id="userDropdown" class="user-dropdown">
+            <a href="#" class="block px-4 py-2 text-sm dropdown-item hover:bg-gray-100">
+              <i class="fas fa-user mr-2"></i> Mi Perfil
+            </a>
+            <a href="#" class="block px-4 py-2 text-sm dropdown-item hover:bg-gray-100">
+              <i class="fas fa-cog mr-2"></i> Configuración
+            </a>
+            <a href="#" id="logoutButton" class="block px-4 py-2 text-sm dropdown-item hover:bg-gray-100 text-red-600">
+              <i class="fas fa-sign-out-alt mr-2"></i> Cerrar Sesión
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content flex-1 overflow-y-auto p-6">
+      <!-- Dashboard View -->
+      <div id="dashboard-view" class="view-content">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+          <div class="card bg-white rounded-lg p-6 shadow">
+            <div class="flex items-center">
+              <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                <i class="fas fa-car text-xl"></i>
+              </div>
+              <div>
+                <p class="text-gray-500 text-sm">Vehículos</p>
+                <h3 class="text-2xl font-bold">24</h3>
+              </div>
+            </div>
+          </div>
+          <div class="card bg-white rounded-lg p-6 shadow">
+            <div class="flex items-center">
+              <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                <i class="fas fa-users text-xl"></i>
+              </div>
+              <div>
+                <p class="text-gray-500 text-sm">Conductores</p>
+                <h3 class="text-2xl font-bold">18</h3>
+              </div>
+            </div>
+          </div>
+          <div class="card bg-white rounded-lg p-6 shadow">
+            <div class="flex items-center">
+              <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                <i class="fas fa-exclamation-triangle text-xl"></i>
+              </div>
+              <div>
+                <p class="text-gray-500 text-sm">Alertas Activas</p>
+                <h3 class="text-2xl font-bold">5</h3>
+              </div>
+            </div>
+          </div>
+          <div class="card bg-white rounded-lg p-6 shadow">
+            <div class="flex items-center">
+              <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                <i class="fas fa-route text-xl"></i>
+              </div>
+              <div>
+                <p class="text-gray-500 text-sm">Viajes Hoy</p>
+                <h3 class="text-2xl font-bold">127</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Sections -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Recent Vehicles -->
+            <div class="card bg-white rounded-lg overflow-hidden shadow">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="font-semibold text-lg">Vehículos Recientes</h3>
+                </div>
+                <div class="p-6">
+                    <div class="table-responsive">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Foto</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Placa</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Marca/Modelo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1542362567-b07e54358753?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">ABC-123</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Toyota Corolla</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                                    </td>
+                                </tr>
+                                 <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1549399542-7e7f8153a4a4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">XYZ-789</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Ford F-150</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Mantenimiento</span>
+                                    </td>
+                                </tr>
+                                 <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">DEF-456</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Honda Civic</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                                    </td>
+                                </tr>
+                                 <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1553440569-bcc63803a83d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">GHI-321</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Chevrolet Silverado</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactivo</span>
+                                    </td>
+                                </tr>
+                                 <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1550358860-2627a069e30f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">JKL-654</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Nissan Altima</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Drivers -->
+            <div class="card bg-white rounded-lg overflow-hidden shadow">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="font-semibold text-lg">Conductores Recientes</h3>
+                </div>
+                <div class="p-6">
+                    <div class="table-responsive">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Licencia</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehículo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="Conductor">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Carlos Rodríguez</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-001</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">ABC-123</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/women/2.jpg" alt="Conductor">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Ana Martínez</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-002</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">XYZ-789</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Vacaciones</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/3.jpg" alt="Conductor">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Luis Fernández</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-003</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">DEF-456</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/women/4.jpg" alt="Conductor">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">María López</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-004</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">GHI-321</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Sancionado</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/5.jpg" alt="Conductor">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Jorge Sánchez</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-005</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">JKL-654</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Notifications & Alerts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            <!-- Recent Notifications -->
+            <div class="card bg-white rounded-lg overflow-hidden shadow">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="font-semibold text-lg">Notificaciones Recientes</h3>
+                </div>
+                <div class="p-6">
+                    <div class="table-responsive">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mensaje</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">Nueva solicitud de deducción de Conductor1.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">10/04/2024 09:30</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                            <i class="fas fa-check-circle"></i>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">Mantenimiento programado para Vehículo XYZ.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 14:15</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">Exceso de velocidad detectado en vehículo ABC-123.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 11:45</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                                            <i class="fas fa-route"></i>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">Nuevo viaje asignado a Conductor Ana Martínez.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 16:20</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">Informe semanal de kilometraje disponible.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 08:00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Alerts -->
+            <div class="card bg-white rounded-lg overflow-hidden shadow">
+                <div class="px-6 py-4 border-b">
+                    <h3 class="font-semibold text-lg">Alertas Recientes</h3>
+                </div>
+                <div class="p-6">
+                    <div class="table-responsive">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehículo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mensaje</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">ABC-123</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Velocidad</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Exceso de velocidad (120 km/h) detectado.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">10/04/2024 09:30</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">XYZ-789</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Mantenimiento</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Mantenimiento preventivo programado para hoy.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 14:15</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">DEF-456</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">Ruta</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Desviación de ruta detectada.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 11:45</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">GHI-321</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Combustible</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Nivel de combustible bajo (15%).</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 16:20</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">JKL-654</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">Conductor</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">Conductor no identificado en vehículo.</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 08:00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <!-- Vehículos View -->
+      <div id="vehiculos-view" class="view-content hidden">
+        <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Gestión de Vehículos</h3>
+          </div>
+          <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+              <h4 class="font-medium text-gray-700">Lista de Vehículos</h4>
+              <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                <i class="fas fa-plus mr-2"></i> Agregar Vehículo
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Foto</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Placa</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Marca/Modelo</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Año</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Color</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-10 w-10">
+                        <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1542362567-b07e54358753?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">ABC-123</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Toyota Corolla</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2020</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Blanco</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-10 w-10">
+                        <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1549399542-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">XYZ-789</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Ford F-150</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2018</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Rojo</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Mantenimiento</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-10 w-10">
+                        <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">DEF-456</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Honda Civic</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2022</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Negro</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-10 w-10">
+                        <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1553440569-bcc63803a83d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">GHI-321</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Chevrolet Silverado</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2019</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Gris</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactivo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-10 w-10">
+                        <img class="h-10 w-10 rounded-full" src="https://images.unsplash.com/photo-1550358860-2627a069e30f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80" alt="Vehículo">
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">JKL-654</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Nissan Altima</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2021</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Azul</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conductores View -->
+      <div id="conductores-view" class="view-content hidden">
+       <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Gestión de Conductores</h3>
+          </div>
+          <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+              <h4 class="font-medium text-gray-700">Lista de Conductores</h4>
+              <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                <i class="fas fa-plus mr-2"></i> Agregar Conductor
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Licencia</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Teléfono</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehículo</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Carlos Rodríguez</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-001</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+56 9 1234 5678</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">ABC-123</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/women/2.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Ana Martínez</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-002</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+56 9 8765 4321</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">XYZ-789</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Vacaciones</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/3.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Luis Fernández</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-003</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+56 9 1122 3344</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">DEF-456</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/women/4.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">María López</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-004</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+56 9 5566 7788</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">GHI-321</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Sancionado</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/5.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Jorge Sánchez</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">LIC-005</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+56 9 9900 1122</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">JKL-654</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuentas View -->
+      <div id="cuentas-view" class="view-content hidden">
+       <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Gestión de Cuentas</h3>
+          </div>
+          <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+              <h4 class="font-medium text-gray-700">Lista de Cuentas</h4>
+              <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                <i class="fas fa-plus mr-2"></i> Nueva Cuenta
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Conductor</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rol</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Último Acceso</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/1.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Carlos Rodríguez</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">carlos.rodriguez</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Conductor</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">10/04/2024 08:45</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/women/2.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Ana Martínez</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">ana.martinez</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Conductor</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 17:30</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/3.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Luis Fernández</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">luis.fernandez</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Conductor</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 07:15</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/women/4.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">María López</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">maria.lopez</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Conductor</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">07/04/2024 18:00</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactivo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                          <img class="h-10 w-10 rounded-full" src="https://randomuser.me/api/portraits/men/5.jpg" alt="Conductor">
+                        </div>
+                        <div class="ml-4">
+                          <div class="text-sm font-medium text-gray-900">Jorge Sánchez</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">jorge.sanchez</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Conductor</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">06/04/2024 09:20</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notificaciones View -->
+      <div id="notificaciones-view" class="view-content hidden">
+       <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Notificaciones</h3>
+          </div>
+          <div class="p-6">
+            <div class="table-responsive">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mensaje</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                        <i class="fas fa-file-alt"></i>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Nueva solicitud de deducción de Conductor1.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">10/04/2024 09:30</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-8 w-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                        <i class="fas fa-check-circle"></i>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Mantenimiento programado para Vehículo XYZ.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 14:15</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-8 w-8 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600">
+                        <i class="fas fa-exclamation-triangle"></i>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Exceso de velocidad detectado en vehículo ABC-123.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 11:45</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                        <i class="fas fa-route"></i>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Nuevo viaje asignado a Conductor Ana Martínez.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 16:20</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                        <i class="fas fa-file-alt"></i>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">Informe semanal de kilometraje disponible.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 08:00</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertas View -->
+      <div id="alertas-view" class="view-content hidden">
+       <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Alertas</h3>
+          </div>
+          <div class="p-6">
+            <div class="table-responsive">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehículo</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mensaje</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">ABC-123</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Velocidad</span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">Exceso de velocidad (120 km/h) detectado.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">10/04/2024 09:30</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">XYZ-789</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Mantenimiento</span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">Mantenimiento preventivo programado para hoy.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 14:15</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">DEF-456</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">Ruta</span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">Desviación de ruta detectada.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">09/04/2024 11:45</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">GHI-321</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Combustible</span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">Nivel de combustible bajo (15%).</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 16:20</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                   <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">JKL-654</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">Conductor</span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">Conductor no identificado en vehículo.</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08/04/2024 08:00</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <a href="#" class="text-blue-600 hover:text-blue-900 mr-3"><i class="fas fa-eye"></i></a>
+                      <a href="#" class="text-yellow-600 hover:text-yellow-900 mr-3"><i class="fas fa-edit"></i></a>
+                      <a href="#" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reportes View -->
+      <div id="reportes-view" class="view-content hidden">
+       <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Generar Reportes</h3>
+          </div>
+          <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <h4 class="font-medium text-gray-700 mb-3">Reporte de Vehículos</h4>
+                <ul class="space-y-2">
+                  <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-pdf mr-2"></i> Reporte de Vehículos Activos (PDF)</a></li>
+                  <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-excel mr-2"></i> Reporte de Vehículos por Marca (Excel)</a></li>
+                  <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-pdf mr-2"></i> Reporte de Mantenimiento (PDF)</a></li>
+                </ul>
+              </div>
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <h4 class="font-medium text-gray-700 mb-3">Reporte de Conductores</h4>
+                <ul class="space-y-2">
+                  <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-pdf mr-2"></i> Reporte de Conductores Activos (PDF)</a></li>
+                  <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-excel mr-2"></i> Reporte de Horas Trabajadas (Excel)</a></li>
+                  <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-pdf mr-2"></i> Reporte de Sanciones (PDF)</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-700 mb-3">Reporte de Rendimiento</h4>
+              <ul class="space-y-2">
+                <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-pdf mr-2"></i> Reporte de Kilometraje por Vehículo (PDF)</a></li>
+                <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-excel mr-2"></i> Reporte de Eficiencia de Combustible (Excel)</a></li>
+                <li><a href="#" class="text-blue-600 hover:text-blue-800"><i class="fas fa-file-pdf mr-2"></i> Reporte de Incidentes por Conductor (PDF)</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mi Vehículo View -->
+      <div id="mi-vehiculo-view" class="view-content hidden">
+       <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Mi Vehículo</h3>
+          </div>
+          <div class="p-6">
+            <div class="flex flex-col md:flex-row">
+              <div class="md:w-1/3 mb-6 md:mb-0 md:pr-6">
+                <img class="w-full h-auto rounded-lg shadow" src="https://images.unsplash.com/photo-1542362567-b07e54358753?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" alt="Mi Vehículo">
+              </div>
+              <div class="md:w-2/3">
+                <h4 class="text-xl font-bold mb-4">Toyota Corolla - ABC-123</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                  <div>
+                    <p class="text-gray-500 text-sm">Marca/Modelo</p>
+                    <p class="font-medium">Toyota Corolla</p>
+                  </div>
+                  <div>
+                    <p class="text-gray-500 text-sm">Año</p>
+                    <p class="font-medium">2020</p>
+                  </div>
+                  <div>
+                    <p class="text-gray-500 text-sm">Color</p>
+                    <p class="font-medium">Blanco</p>
+                  </div>
+                  <div>
+                    <p class="text-gray-500 text-sm">Kilometraje Actual</p>
+                    <p class="font-medium">45,230 km</p>
+                  </div>
+                </div>
+                <div class="mb-6">
+                  <p class="text-gray-500 text-sm mb-2">Estado</p>
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>
+                </div>
+                <div>
+                  <p class="text-gray-500 text-sm mb-2">Próximo Mantenimiento</p>
+                  <p class="font-medium">15/05/2024</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mi Cuenta View -->
+      <div id="mi-cuenta-view" class="view-content hidden">
+       <div class="card bg-white rounded-lg overflow-hidden shadow">
+          <div class="px-6 py-4 border-b">
+            <h3 class="font-semibold text-lg text-gray-900">Mi Cuenta</h3>
+          </div>
+          <div class="p-6">
+            <div class="flex flex-col md:flex-row">
+              <div class="md:w-1/3 mb-6 md:mb-0 md:pr-6">
+                <img class="w-32 h-32 rounded-full mx-auto shadow" src="https://randomuser.me/api/portraits/men/32.jpg" alt="Mi Foto">
+                <div class="mt-4 text-center">
+                  <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg">
+                    <i class="fas fa-camera mr-2"></i> Cambiar Foto
+                  </button>
+                </div>
+              </div>
+              <div class="md:w-2/3">
+                <h4 class="text-xl font-bold mb-4">Información Personal</h4>
+                <form>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                      <input type="text" id="firstName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" value="Admin">
+                    </div>
+                    <div>
+                      <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">Apellido</label>
+                      <input type="text" id="lastName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" value="User">
+                    </div>
+                  </div>
+                  <div class="mb-4">
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
+                    <input type="email" id="email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" value="admin@drivetrack.com">
+                  </div>
+                  <div class="mb-4">
+                    <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+                    <input type="text" id="phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" value="+56 9 1234 5678">
+                  </div>
+                  <div class="flex justify-end">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                      <i class="fas fa-save mr-2"></i> Guardar Cambios
+                    </button>
+                  </div>
+                </form>
+
+                <h4 class="text-xl font-bold mt-8 mb-4">Cambiar Contraseña</h4>
+                <form>
+                  <div class="mb-4">
+                    <label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-1">Contraseña Actual</label>
+                    <input type="password" id="currentPassword" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label for="newPassword" class="block text-sm font-medium text-gray-700 mb-1">Nueva Contraseña</label>
+                      <input type="password" id="newPassword" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div>
+                      <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirmar Nueva Contraseña</label>
+                      <input type="password" id="confirmPassword" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                  </div>
+                  <div class="flex justify-end">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                      <i class="fas fa-key mr-2"></i> Cambiar Contraseña
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
